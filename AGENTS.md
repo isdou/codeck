@@ -1,14 +1,9 @@
-# Codeck Usage
+# Codeck repository guidance
 
-Use Codeck only when the user explicitly mentions `codeck`, `Gemini`, `Claude`, `Antigravity`, `agy`, or another configured external executor.
+## Goal
+Keep Codex responsible for the task and its final result. Codeck is for a specific contribution the user explicitly asks an external executor to make, not a default path for difficult work.
 
-Do not use Codeck just because a task looks like analysis, review, comparison, long-context reading, or UI feedback. Codex should not choose another model on the user's behalf.
-
-Default flow:
-
-- Use `codeck pick "<task>"` to preview the executor when unsure.
-- Use `codeck ask auto "<task>"` for read-only questions.
-- Use `codeck delegate auto "<task>" -y` only when the user explicitly wants implementation by another executor.
-- Use `codeck compare claude_architect,gemini_frontend "<task>"` when the user asks for comparison or tradeoffs.
-
-Do not route trivial local shell checks, direct file edits, or tasks Codex can complete faster itself.
+## Delivery and acceptance
+- For an explicit Codeck request, use the configured executor the user named. Give it only the context and files needed for the requested result. Return the contribution to Codex, evaluate it against the task's acceptance criteria, and continue the work in scope.
+- Keep external work read-only unless the user explicitly authorizes external implementation. Do not substitute a provider, include secrets or unrelated project material, or claim a provider ran if it did not. If the requested executor is unavailable, report the concrete blocker and finish the independent local work.
+- For current dispatch, setup, and MCP handoff details, use [the Codeck skill](skills/codeck/SKILL.md). Do not duplicate those steps here.
