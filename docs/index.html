@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Codeck — Codex 优先的多模型协作与上下文接力 MCP 插件 | 调用 Gemini / Claude / Kimi / Antigravity</title>
+    <meta name="description" content="Codeck 是面向 Codex 与 Antigravity 的开源多模型编排 MCP 插件与 Skill：留在主工作区，按需显式调用 Gemini、Claude、Kimi、Grok 或 Antigravity 完成专长任务，自动打包最小上下文、带回结果，内置本地 SQLite 归档、长任务可恢复与费用统计。" />
+    <meta name="keywords" content="Codeck,Codex 插件,多模型协作,Antigravity MCP,Claude Code,Gemini CLI,Kimi,Grok,Agent Skill,Model Context Protocol,上下文接力" />
+    <link rel="canonical" href="https://codeck.isdou.dev/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://codeck.isdou.dev/" />
+    <link rel="alternate" hreflang="en" href="https://codeck.isdou.dev/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://codeck.isdou.dev/" />
+    
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:site_name" content="Codeck · isdou" />
+    <meta property="og:title" content="Codeck — Codex 优先的多模型协作与上下文接力 MCP 插件 | 调用 Gemini / Claude / Kimi / Antigravity" />
+    <meta property="og:description" content="Codeck 是面向 Codex 与 Antigravity 的开源多模型编排 MCP 插件与 Skill：留在主工作区，按需显式调用 Gemini、Claude、Kimi、Grok 或 Antigravity 完成专长任务，自动打包最小上下文、带回结果，内置本地 SQLite 归档、长任务可恢复与费用统计。" />
+    <meta property="og:url" content="https://codeck.isdou.dev/" />
+    <meta property="og:image" content="https://codeck.isdou.dev/demo.gif" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Codeck — Codex 优先的多模型协作与上下文接力 MCP 插件 | 调用 Gemini / Claude / Kimi / Antigravity" />
+    <meta name="twitter:description" content="Codeck 是面向 Codex 与 Antigravity 的开源多模型编排 MCP 插件与 Skill：留在主工作区，按需显式调用 Gemini、Claude、Kimi、Grok 或 Antigravity 完成专长任务，自动打包最小上下文、带回结果，内置本地 SQLite 归档、长任务可恢复与费用统计。" />
+    <meta name="twitter:image" content="https://codeck.isdou.dev/demo.gif" />
+    <link rel="stylesheet" href="./style.css" />
+    <style>:root { --brand-accent: #4f46e5; --brand-accent-strong: #4338ca; }</style>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://codeck.isdou.dev/#software",
+      "name": "Codeck",
+      "alternateName": [
+        "codeck",
+        "Codeck MCP"
+      ],
+      "description": "Codeck 是面向 Codex 与 Antigravity 的开源多模型编排 MCP 插件与 Skill：留在主工作区，按需显式调用 Gemini、Claude、Kimi、Grok 或 Antigravity 完成专长任务，自动打包最小上下文、带回结果，内置本地 SQLite 归档、长任务可恢复与费用统计。",
+      "url": "https://codeck.isdou.dev/",
+      "downloadUrl": "https://github.com/isdou/codeck/releases",
+      "softwareVersion": "0.4.4",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "macOS, Windows, Linux",
+      "inLanguage": [
+        "zh-CN",
+        "en"
+      ],
+      "license": "https://github.com/isdou/codeck/blob/main/LICENSE",
+      "featureList": [
+        "显式点名 · 零背后替你换模型: 只有当你明确指定模型时才触发调用，绝不偷偷自动路由；支持稳定名称映射（Agy / Antigravity、Gemini CLI / API / Image、Claude、Kimi、Grok）。",
+        "聚焦任务的最小上下文打包: 自动拼装 .codeck/project.md、constraints.md、简明任务交底与指定文件，代码 Diff 按需开启，避免把整个对话噪声倒给外部模型。",
+        "SQLite 本地归档 + 长任务接力 + 费用透明: 每次跨模型调用自动脱敏存入项目本地 SQLite 支持检索与回放；接近 1 分钟超时自动返回 runId 后台续跑（wait_run），跑完展示精确 Token 与预估费用。"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Person",
+        "@id": "https://isdou.com/#chaselyn",
+        "name": "Chaselyn",
+        "alternateName": "isdou",
+        "url": "https://isdou.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://isdou.com/#isdou",
+        "name": "isdou",
+        "url": "https://isdou.com/"
+      },
+      "sameAs": [
+        "https://github.com/isdou/codeck",
+        "https://skills.sh/isdou/codeck/codeck"
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://codeck.isdou.dev/#install",
+      "name": "两步安装 Codeck 插件与 Skill",
+      "totalTime": "PT1M",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "name": "安装 Codex 插件（含 MCP 运行时与 Skill）",
+          "text": "执行 codex plugin marketplace add isdou/codeck --ref main && codex plugin add codeck@codeck。"
+        },
+        {
+          "@type": "HowToStep",
+          "name": "或单独安装 Agent Skill",
+          "text": "执行 npx skills add https://github.com/isdou/codeck --skill codeck。"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://codeck.isdou.dev/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Codeck 会自动帮我挑模型吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不会。Codeck 坚持显式点名原则，只有当你明确说出想请哪位外部模型专家时才会路由，主会话始终掌握最终决策权。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "需要单独购买 API Key 吗？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "不强制。Codeck 直接调度你本机已安装并登录的外部 CLI（如 Antigravity、Claude Code、Gemini CLI、Kimi、Grok），复用你现有的订阅与认证。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "外部模型推理超过 1 分钟超时怎么办？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Codeck 会在逼近宿主超时前返回 runId，同时让外部执行器在后台继续运行，通过 wait_run 即可取回最终结果。"
+          }
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="./"><span>Codeck</span></a>
+        <nav class="nav" aria-label="主导航">
+          <a class="hide-sm" href="#features">核心能力</a>
+          <a class="hide-sm" href="#specs">功能清单</a>
+          <a class="hide-sm" href="#install">快速安装</a>
+          <a class="hide-sm" href="#faq">FAQ</a>
+          <a href="https://github.com/isdou/codeck">GitHub</a>
+          <a class="lang-pill" href="./en/">EN</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <div class="hero-badge">Codex &amp; Antigravity MCP + Skill · Node.js 20+ · MIT 开源</div>
+        <h1>留在 Codex 主场，只在需要时请对的模型出手</h1>
+        <p class="subtitle">不用切窗口、不用反复复述产品定位与历史决策。Codeck 帮你把当前项目的最小上下文打包发给显式点名的 Gemini、Claude、Kimi、Grok 或 Antigravity，跑完直接把结果带回主工作区。</p>
+
+        <div class="install-box">
+          <code class="install-cmd" id="install-cmd">codex plugin marketplace add isdou/codeck --ref main &amp;&amp; codex plugin add codeck@codeck</code>
+          <button class="btn btn-primary" type="button" id="copy-btn">复制安装命令</button>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn-ghost" href="https://github.com/isdou/codeck">GitHub</a>
+          
+          <a class="btn btn-ghost" href="./llms.txt">llms.txt</a>
+          <a class="btn btn-ghost" href="https://isdou.dev/">isdou.dev</a>
+        </div>
+
+        <div class="hero-media"><img src="./demo.gif" alt="Codeck 多模型协作终端演示" /></div>
+      </section>
+
+      <section id="features">
+        <h2>为什么用 Codeck？</h2>
+        <p class="section-lead">把外部模型变成 Codex 与 Antigravity 的「外聘专家技能层」，主控权始终留在你手里。</p>
+        <div class="cards-3">
+          <article class="card"><h3>显式点名 · 零背后替你换模型</h3><p>只有当你明确指定模型时才触发调用，绝不偷偷自动路由；支持稳定名称映射（Agy / Antigravity、Gemini CLI / API / Image、Claude、Kimi、Grok）。</p></article>
+          <article class="card"><h3>聚焦任务的最小上下文打包</h3><p>自动拼装 .codeck/project.md、constraints.md、简明任务交底与指定文件，代码 Diff 按需开启，避免把整个对话噪声倒给外部模型。</p></article>
+          <article class="card"><h3>SQLite 本地归档 + 长任务接力 + 费用透明</h3><p>每次跨模型调用自动脱敏存入项目本地 SQLite 支持检索与回放；接近 1 分钟超时自动返回 runId 后台续跑（wait_run），跑完展示精确 Token 与预估费用。</p></article>
+        </div>
+      </section>
+
+      <section id="specs">
+        <h2>核心工作流与能力</h2>
+        <p class="section-lead">单文件打包的 MCP 运行时，开箱即用，仅依赖 Node.js 20+。</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>模块 / 命令</th><th>作用</th><th>说明</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>MCP 路由调用</td><td>在 Codex / Antigravity 对话中显式委派任务给外部模型</td><td>支持 Agy / Antigravity、Gemini、Claude、Kimi、Grok</td></tr>
+              <tr><td>pick（路由预览）</td><td>执行前预览将命中的执行器与上下文载荷</td><td>透明可控，避免误调</td></tr>
+              <tr><td>wait_run（长任务接力）</td><td>跨过 MCP 单次 1 分钟超时限制后台等待长推理完成</td><td>不丢结果，可随时轮询取回</td></tr>
+              <tr><td>本地 SQLite 运行档案</td><td>记录每次委派的输入、输出、Token 与预估 USD 费用</td><td>默认自动脱敏常见密钥，支持检索与导出</td></tr>
+              <tr><td>codeck doctor</td><td>一键检查本机已安装的外部模型 CLI 并初始化 .codeck/</td><td>不捆绑外部模型，按需使用你已有订阅</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="install">
+        <h2>快速安装</h2>
+        <p class="section-lead">支持 macOS / Linux / Windows，基础运行仅需 Node.js 20+。</p>
+        <div class="card">
+          <h3>方式一：Codex 完整插件（推荐，含内置 MCP 运行时）</h3><div class="code-block">codex plugin marketplace add isdou/codeck --ref main
+codex plugin add codeck@codeck</div>
+          <h3>方式二：安装 Agent Skill（skills.sh）</h3><div class="code-block">npx skills add https://github.com/isdou/codeck --skill codeck</div>
+          <h3>方式三：本地全局 CLI / Antigravity MCP</h3><div class="code-block">git clone https://github.com/isdou/codeck.git &amp;&amp; cd codeck
+npm install &amp;&amp; npm run build &amp;&amp; npm link</div>
+          <p>首次调用会自动初始化 .codeck/config.toml、project.md 与 constraints.md，且不会覆盖已有文件；设 CODECK_DISABLE_UPDATE_CHECK=1 可关闭更新检查。</p>
+        </div>
+      </section>
+
+      <section id="faq">
+        <h2>常见问题（FAQ）</h2>
+        <div class="faq-list">
+          <article class="faq-item"><h3>Codeck 会自动帮我挑模型吗？</h3><p>不会。Codeck 坚持显式点名原则，只有当你明确说出想请哪位外部模型专家时才会路由，主会话始终掌握最终决策权。</p></article>
+          <article class="faq-item"><h3>需要单独购买 API Key 吗？</h3><p>不强制。Codeck 直接调度你本机已安装并登录的外部 CLI（如 Antigravity、Claude Code、Gemini CLI、Kimi、Grok），复用你现有的订阅与认证。</p></article>
+          <article class="faq-item"><h3>外部模型推理超过 1 分钟超时怎么办？</h3><p>Codeck 会在逼近宿主超时前返回 runId，同时让外部执行器在后台继续运行，通过 wait_run 即可取回最终结果。</p></article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <span>© 2026 <a href="https://isdou.com/">isdou (Chaselyn)</a> · Codeck (MIT)</span>
+        <div class="footer-links">
+          <a href="./en/">English</a>
+          <a href="https://github.com/isdou/codeck">GitHub</a>
+          
+          <a href="./llms.txt">llms.txt</a>
+          <a href="./llms-full.txt">llms-full.txt</a>
+          <a href="./sitemap.xml">sitemap.xml</a>
+          <a href="https://isdou.dev/">isdou.dev</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const btn = document.getElementById('copy-btn');
+      const cmd = document.getElementById('install-cmd')?.textContent?.trim() || '';
+      btn?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(cmd);
+          btn.textContent = '已复制 ✓';
+          setTimeout(() => (btn.textContent = '复制安装命令'), 1800);
+        } catch {
+          btn.textContent = '请手动复制';
+        }
+      });
+    </script>
+  </body>
+</html>

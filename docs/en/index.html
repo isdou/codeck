@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Codeck — Codex-First Multi-Model Orchestration &amp; Context Handoff MCP Plugin</title>
+    <meta name="description" content="Open-source MCP server and Agent Skill for Codex &amp; Antigravity: stay in your main workspace while calling Gemini, Claude, Kimi, Grok, or Antigravity on demand with focused task context, SQLite run archive, resumable long runs, and cost tracking." />
+    <meta name="keywords" content="Codeck,Codex plugin,multi-model orchestration,MCP server,Antigravity,Claude Code,Gemini CLI,Kimi,Grok,context handoff,Agent Skill" />
+    <link rel="canonical" href="https://codeck.isdou.dev/en/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://codeck.isdou.dev/" />
+    <link rel="alternate" hreflang="en" href="https://codeck.isdou.dev/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://codeck.isdou.dev/" />
+    
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="zh_CN" />
+    <meta property="og:site_name" content="Codeck · isdou" />
+    <meta property="og:title" content="Codeck — Codex-First Multi-Model Orchestration &amp; Context Handoff MCP Plugin" />
+    <meta property="og:description" content="Open-source MCP server and Agent Skill for Codex &amp; Antigravity: stay in your main workspace while calling Gemini, Claude, Kimi, Grok, or Antigravity on demand with focused task context, SQLite run archive, resumable long runs, and cost tracking." />
+    <meta property="og:url" content="https://codeck.isdou.dev/en/" />
+    <meta property="og:image" content="https://codeck.isdou.dev/demo.gif" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Codeck — Codex-First Multi-Model Orchestration &amp; Context Handoff MCP Plugin" />
+    <meta name="twitter:description" content="Open-source MCP server and Agent Skill for Codex &amp; Antigravity: stay in your main workspace while calling Gemini, Claude, Kimi, Grok, or Antigravity on demand with focused task context, SQLite run archive, resumable long runs, and cost tracking." />
+    <meta name="twitter:image" content="https://codeck.isdou.dev/demo.gif" />
+    <link rel="stylesheet" href="../style.css" />
+    <style>:root { --brand-accent: #4f46e5; --brand-accent-strong: #4338ca; }</style>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://codeck.isdou.dev/en/#software",
+      "name": "Codeck",
+      "alternateName": [
+        "codeck",
+        "Codeck MCP"
+      ],
+      "description": "Open-source MCP server and Agent Skill for Codex & Antigravity: stay in your main workspace while calling Gemini, Claude, Kimi, Grok, or Antigravity on demand with focused task context, SQLite run archive, resumable long runs, and cost tracking.",
+      "url": "https://codeck.isdou.dev/en/",
+      "downloadUrl": "https://github.com/isdou/codeck/releases",
+      "softwareVersion": "0.4.4",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "macOS, Windows, Linux",
+      "inLanguage": [
+        "en",
+        "zh-CN"
+      ],
+      "license": "https://github.com/isdou/codeck/blob/main/LICENSE",
+      "featureList": [
+        "Explicit Specialist Triggering: Runs an external model only when you name it — never silently routes behind your back. Stable case-insensitive aliases map Agy/Antigravity, Gemini CLI/API/Image, Claude, Kimi, and Grok.",
+        "Focused Context Handoff: Assembles .codeck/project.md, constraints.md, a compact host brief, and explicit files — keeping git diffs opt-in so specialist models stay sharp.",
+        "SQLite Archive, Resumable Runs & Cost Tracking: Logs every call locally in SQLite with automatic secret masking, handles long runs past 1-minute MCP limits via wait_run, and reports exact token usage and estimated USD cost."
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Person",
+        "@id": "https://isdou.com/#chaselyn",
+        "name": "Chaselyn",
+        "alternateName": "isdou",
+        "url": "https://isdou.com/"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "@id": "https://isdou.com/#isdou",
+        "name": "isdou",
+        "url": "https://isdou.com/"
+      },
+      "sameAs": [
+        "https://github.com/isdou/codeck",
+        "https://skills.sh/isdou/codeck/codeck"
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "@id": "https://codeck.isdou.dev/en/#install",
+      "name": "Install Codeck plugin and MCP runtime",
+      "totalTime": "PT1M",
+      "step": [
+        {
+          "@type": "HowToStep",
+          "name": "Install Codex plugin",
+          "text": "Run codex plugin marketplace add isdou/codeck --ref main && codex plugin add codeck@codeck."
+        },
+        {
+          "@type": "HowToStep",
+          "name": "Or install the standalone Skill",
+          "text": "Run npx skills add https://github.com/isdou/codeck --skill codeck."
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://codeck.isdou.dev/en/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does Codeck auto-select or switch models silently?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Never. Codeck requires the executor to be explicitly named by the user so your primary host remains the final decision-maker."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Codeck bundle third-party models or require extra subscriptions?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It orchestrates whichever local provider CLIs you already installed and authenticated (Antigravity, Claude Code, Gemini CLI, Kimi, Grok)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does Codeck handle long-running specialist queries?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "When approaching a host MCP timeout, Codeck returns a runId while the specialist continues in the background; call wait_run to collect the completed response."
+          }
+        }
+      ]
+    }
+  ]
+}
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="./"><span>Codeck</span></a>
+        <nav class="nav" aria-label="Main Navigation">
+          <a class="hide-sm" href="#features">Features</a>
+          <a class="hide-sm" href="#specs">Capabilities</a>
+          <a class="hide-sm" href="#install">Install</a>
+          <a class="hide-sm" href="#faq">FAQ</a>
+          <a href="https://github.com/isdou/codeck">GitHub</a>
+          <a class="lang-pill" href="../">中文</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="hero">
+        <div class="hero-badge">Codex &amp; Antigravity MCP + Skill · Node.js 20+ · MIT</div>
+        <h1>Keep Building in Codex. Call the Right Model Only When Needed.</h1>
+        <p class="subtitle">Stop repeating product positioning, constraints, and prior decisions across chat windows. Codeck packages minimal task-focused context for explicitly named specialists (Gemini, Claude, Kimi, Grok, or Antigravity) and brings results straight back.</p>
+
+        <div class="install-box">
+          <code class="install-cmd" id="install-cmd">codex plugin marketplace add isdou/codeck --ref main &amp;&amp; codex plugin add codeck@codeck</code>
+          <button class="btn btn-primary" type="button" id="copy-btn">Copy Command</button>
+        </div>
+
+        <div class="hero-actions">
+          <a class="btn btn-ghost" href="https://github.com/isdou/codeck">GitHub</a>
+          
+          <a class="btn btn-ghost" href="../llms.txt">llms.txt</a>
+          <a class="btn btn-ghost" href="https://isdou.dev/">isdou.dev</a>
+        </div>
+
+        <div class="hero-media"><img src="../demo.gif" alt="Codeck multi-model orchestration terminal demo" /></div>
+      </section>
+
+      <section id="features">
+        <h2>Why Codeck?</h2>
+        <p class="section-lead">An explicit external-model specialist layer where your main host stays in charge of every final decision.</p>
+        <div class="cards-3">
+          <article class="card"><h3>Explicit Specialist Triggering</h3><p>Runs an external model only when you name it — never silently routes behind your back. Stable case-insensitive aliases map Agy/Antigravity, Gemini CLI/API/Image, Claude, Kimi, and Grok.</p></article>
+          <article class="card"><h3>Focused Context Handoff</h3><p>Assembles .codeck/project.md, constraints.md, a compact host brief, and explicit files — keeping git diffs opt-in so specialist models stay sharp.</p></article>
+          <article class="card"><h3>SQLite Archive, Resumable Runs &amp; Cost Tracking</h3><p>Logs every call locally in SQLite with automatic secret masking, handles long runs past 1-minute MCP limits via wait_run, and reports exact token usage and estimated USD cost.</p></article>
+        </div>
+      </section>
+
+      <section id="specs">
+        <h2>Core Capabilities</h2>
+        <p class="section-lead">Ships as a single-file bundled MCP runtime requiring only Node.js 20+.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Feature / Command</th><th>Purpose</th><th>Notes</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>MCP Specialist Delegation</td><td>Delegate named sub-tasks to Gemini, Claude, Kimi, Grok, or Antigravity</td><td>Explicit model naming required</td></tr>
+              <tr><td>pick (Route Preview)</td><td>Preview which executor will handle a request before invoking</td><td>Zero surprise provider switches</td></tr>
+              <tr><td>wait_run (Resumable Runs)</td><td>Continue long background runs past 1-minute MCP host timeouts</td><td>Returns runId and polls cleanly to completion</td></tr>
+              <tr><td>Local SQLite Run Archive</td><td>Search, replay, curate, and export past cross-model runs</td><td>Masks obvious secrets by default; tracks token cost</td></tr>
+              <tr><td>codeck doctor</td><td>Verify installed local AI CLIs and bootstrap .codeck/ safely</td><td>Never overwrites existing project config files</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="install">
+        <h2>Quick Start</h2>
+        <p class="section-lead">Cross-platform (macOS, Linux, Windows). Requires only Node.js 20+ and the local provider CLIs you choose to call.</p>
+        <div class="card">
+          <h3>Option 1: Codex Plugin (recommended, bundled MCP runtime)</h3><div class="code-block">codex plugin marketplace add isdou/codeck --ref main
+codex plugin add codeck@codeck</div>
+          <h3>Option 2: Agent Skill (skills.sh)</h3><div class="code-block">npx skills add https://github.com/isdou/codeck --skill codeck</div>
+          <h3>Option 3: Standalone CLI / Local Dev</h3><div class="code-block">git clone https://github.com/isdou/codeck.git &amp;&amp; cd codeck
+npm install &amp;&amp; npm run build &amp;&amp; npm link</div>
+          <p>Set CODECK_DISABLE_UPDATE_CHECK=1 to opt out of non-blocking update notices. All auth/OAuth stays strictly under your control.</p>
+        </div>
+      </section>
+
+      <section id="faq">
+        <h2>FAQ</h2>
+        <div class="faq-list">
+          <article class="faq-item"><h3>Does Codeck auto-select or switch models silently?</h3><p>Never. Codeck requires the executor to be explicitly named by the user so your primary host remains the final decision-maker.</p></article>
+          <article class="faq-item"><h3>Does Codeck bundle third-party models or require extra subscriptions?</h3><p>No. It orchestrates whichever local provider CLIs you already installed and authenticated (Antigravity, Claude Code, Gemini CLI, Kimi, Grok).</p></article>
+          <article class="faq-item"><h3>How does Codeck handle long-running specialist queries?</h3><p>When approaching a host MCP timeout, Codeck returns a runId while the specialist continues in the background; call wait_run to collect the completed response.</p></article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <span>© 2026 <a href="https://isdou.com/">isdou (Chaselyn)</a> · Codeck (MIT)</span>
+        <div class="footer-links">
+          <a href="../">中文</a>
+          <a href="https://github.com/isdou/codeck">GitHub</a>
+          
+          <a href="../llms.txt">llms.txt</a>
+          <a href="../llms-full.txt">llms-full.txt</a>
+          <a href="../sitemap.xml">sitemap.xml</a>
+          <a href="https://isdou.dev/">isdou.dev</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const btn = document.getElementById('copy-btn');
+      const cmd = document.getElementById('install-cmd')?.textContent?.trim() || '';
+      btn?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(cmd);
+          btn.textContent = 'Copied ✓';
+          setTimeout(() => (btn.textContent = 'Copy Command'), 1800);
+        } catch {
+          btn.textContent = 'Copy manually';
+        }
+      });
+    </script>
+  </body>
+</html>
