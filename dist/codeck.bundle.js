@@ -80973,13 +80973,17 @@ function resolveProjectPath(value) {
 async function startMcpServer() {
   const server = new Server(
     { name: "codeck-mcp", version: VERSION },
-    { capabilities: { tools: {} } }
+    {
+      capabilities: { tools: {} },
+      instructions: "Codeck is a Codex-first multi-model orchestration MCP server. Always pass an absolute projectPath for project-scoped calls. Only invoke route_task or compare_executors with an executor explicitly named by the user; prefer read-only list_executors, list_runs, search_runs, and get_run to inspect existing archive knowledge before delegating new runs."
+    }
   );
   server.setRequestHandler(ListToolsRequestSchema, async () => ({
     tools: [
       {
         name: "route_task",
         description: "Send one explicit specialist task from Codex to the user-named executor, then return the result to Codex.",
+        annotations: { title: "Route Task to Specialist Executor", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
         inputSchema: {
           type: "object",
           properties: {
@@ -81001,6 +81005,7 @@ async function startMcpServer() {
       {
         name: "pick_executor",
         description: "Pick the configured executor for a task without invoking it.",
+        annotations: { title: "Pick Configured Executor", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
         inputSchema: {
           type: "object",
           properties: {
@@ -81014,12 +81019,13 @@ async function startMcpServer() {
       {
         name: "compare_executors",
         description: "Run the same task through multiple executor profiles and return a comparison payload; long children can be polled by run ID.",
+        annotations: { title: "Compare Multiple Executors", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
         inputSchema: {
           type: "object",
           properties: {
-            executors: { type: "array", items: { type: "string" } },
-            task: { type: "string" },
-            files: { type: "array", items: { type: "string" } },
+            executors: { type: "array", items: { type: "string" }, description: "List of executor names to run in parallel for comparison." },
+            task: { type: "string", description: "Task prompt sent to each executor." },
+            files: { type: "array", items: { type: "string" }, description: "Optional project file paths to attach as context." },
             projectPath: { type: "string", description: "Absolute project path." }
           },
           required: ["executors", "task", "projectPath"]
@@ -81028,14 +81034,15 @@ async function startMcpServer() {
       {
         name: "build_context",
         description: "Build a Codeck context payload and resource summary.",
+        annotations: { title: "Build Project Context Payload", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
         inputSchema: {
           type: "object",
           properties: {
-            task: { type: "string" },
-            brief: { type: "string" },
-            includeRepository: { type: "boolean" },
+            task: { type: "string", description: "Optional task description used to scope context selection." },
+            brief: { type: "string", description: "Optional compact summary of prior conversation decisions." },
+            includeRepository: { type: "boolean", description: "Whether to include Git state, diff, and repository rules." },
             projectPath: { type: "string", description: "Absolute project path." },
-            files: { type: "array", items: { type: "string" } }
+            files: { type: "array", items: { type: "string" }, description: "Optional file paths to include in the context bundle." }
           },
           required: ["projectPath"]
         }
@@ -81043,11 +81050,12 @@ async function startMcpServer() {
       {
         name: "create_handoff",
         description: "Create a raw or smart handoff from a previous run.",
+        annotations: { title: "Create Run Handoff", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
         inputSchema: {
           type: "object",
           properties: {
-            runId: { type: "string" },
-            mode: { type: "string", enum: ["raw", "smart"] },
+            runId: { type: "string", description: "Optional archived run ID; defaults to the latest run." },
+            mode: { type: "string", enum: ["raw", "smart"], description: "Handoff formatting mode ('raw' or 'smart')." },
             projectPath: { type: "string", description: "Absolute project path." }
           },
           required: ["projectPath"]
@@ -81056,10 +81064,11 @@ async function startMcpServer() {
       {
         name: "get_run",
         description: "Retrieve a previous Codeck run by id, or the latest run if omitted.",
+        annotations: { title: "Get Archived Run", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
         inputSchema: {
           type: "object",
           properties: {
-            runId: { type: "string" },
+            runId: { type: "string", description: "Optional archived run ID; omit to fetch the most recent run." },
             includeContent: { type: "boolean", description: "Include the redacted prompt/context snapshot and stderr." },
             projectPath: { type: "string", description: "Absolute project path." }
           },
@@ -81069,10 +81078,11 @@ async function startMcpServer() {
       {
         name: "wait_run",
         description: "Wait briefly for a pending Codeck run, then return its current or terminal state.",
+        annotations: { title: "Wait for Pending Run", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
         inputSchema: {
           type: "object",
           properties: {
-            runId: { type: "string" },
+            runId: { type: "string", description: "Active or pending run ID to poll." },
             timeoutMs: { type: "number", description: "Maximum wait in milliseconds; capped below the host MCP timeout." },
             projectPath: { type: "string", description: "Absolute project path." }
           },
@@ -81082,22 +81092,27 @@ async function startMcpServer() {
       {
         name: "cancel_run",
         description: "Cancel an active Codeck executor run.",
+        annotations: { title: "Cancel Active Run", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
         inputSchema: {
           type: "object",
-          properties: { runId: { type: "string" }, projectPath: { type: "string", description: "Absolute project path." } },
+          properties: {
+            runId: { type: "string", description: "Active run ID to terminate." },
+            projectPath: { type: "string", description: "Absolute project path." }
+          },
           required: ["runId", "projectPath"]
         }
       },
       {
         name: "list_runs",
         description: "List archived Codeck runs with optional status, executor, and curation filters.",
+        annotations: { title: "List Archived Runs", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
         inputSchema: {
           type: "object",
           properties: {
-            status: { type: "string" },
-            executor: { type: "string" },
-            curated: { type: "boolean" },
-            limit: { type: "number" },
+            status: { type: "string", description: "Optional run status filter (e.g., completed, failed, running)." },
+            executor: { type: "string", description: "Optional executor name filter." },
+            curated: { type: "boolean", description: "Optional filter to return only curated knowledge runs." },
+            limit: { type: "number", description: "Maximum number of runs to return." },
             projectPath: { type: "string", description: "Absolute project path." }
           },
           required: ["projectPath"]
@@ -81106,21 +81121,27 @@ async function startMcpServer() {
       {
         name: "search_runs",
         description: "Search the project-local Codeck archive by task, prompt, context, or output.",
+        annotations: { title: "Search Archived Runs", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
         inputSchema: {
           type: "object",
-          properties: { query: { type: "string" }, limit: { type: "number" }, projectPath: { type: "string" } },
+          properties: {
+            query: { type: "string", description: "Full-text search query matching archived tasks, context, or outputs." },
+            limit: { type: "number", description: "Maximum number of matching runs to return." },
+            projectPath: { type: "string", description: "Absolute project path." }
+          },
           required: ["query", "projectPath"]
         }
       },
       {
         name: "curate_run",
         description: "Mark an archived run as reusable knowledge and attach tags or a note.",
+        annotations: { title: "Curate Archived Run", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
         inputSchema: {
           type: "object",
           properties: {
-            runId: { type: "string" },
-            tags: { type: "array", items: { type: "string" } },
-            note: { type: "string" },
+            runId: { type: "string", description: "Archived run ID to mark as curated knowledge." },
+            tags: { type: "array", items: { type: "string" }, description: "Optional list of tags to attach." },
+            note: { type: "string", description: "Optional curation summary note." },
             projectPath: { type: "string", description: "Absolute project path." }
           },
           required: ["runId", "projectPath"]
@@ -81129,10 +81150,11 @@ async function startMcpServer() {
       {
         name: "delete_run",
         description: "Permanently delete one archived Codeck run after explicit user confirmation.",
+        annotations: { title: "Delete Archived Run", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
         inputSchema: {
           type: "object",
           properties: {
-            runId: { type: "string" },
+            runId: { type: "string", description: "Archived run ID to permanently delete." },
             confirm: { type: "boolean", description: "Must be true to permanently delete the run." },
             projectPath: { type: "string", description: "Absolute project path." }
           },
@@ -81142,46 +81164,72 @@ async function startMcpServer() {
       {
         name: "export_archive",
         description: "Export the project-local Codeck archive as redacted JSON or Markdown.",
+        annotations: { title: "Export Run Archive", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
         inputSchema: {
           type: "object",
-          properties: { format: { type: "string", enum: ["json", "markdown"] }, limit: { type: "number" }, projectPath: { type: "string" } },
+          properties: {
+            format: { type: "string", enum: ["json", "markdown"], description: "Export output format ('json' or 'markdown')." },
+            limit: { type: "number", description: "Maximum number of archived runs to export." },
+            projectPath: { type: "string", description: "Absolute project path." }
+          },
           required: ["projectPath"]
         }
       },
       {
         name: "import_runs",
         description: "Import existing legacy .codeck/runs JSON records into the archive once.",
-        inputSchema: { type: "object", properties: { projectPath: { type: "string" } }, required: ["projectPath"] }
+        annotations: { title: "Import Legacy Runs", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+        inputSchema: {
+          type: "object",
+          properties: { projectPath: { type: "string", description: "Absolute project path." } },
+          required: ["projectPath"]
+        }
       },
       {
         name: "replay_run",
         description: "Replay an archived run using its redacted historical snapshot, or explicitly use current project context.",
+        annotations: { title: "Replay Archived Run", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
         inputSchema: {
           type: "object",
-          properties: { runId: { type: "string" }, currentContext: { type: "boolean" }, projectPath: { type: "string" } },
+          properties: {
+            runId: { type: "string", description: "Archived run ID to replay." },
+            currentContext: { type: "boolean", description: "Set to true to rebuild fresh project context instead of replaying the historical snapshot." },
+            projectPath: { type: "string", description: "Absolute project path." }
+          },
           required: ["runId", "projectPath"]
         }
       },
       {
         name: "list_executors",
         description: "List configured Codeck executor profiles.",
-        inputSchema: { type: "object", properties: { projectPath: { type: "string" } }, required: ["projectPath"] }
+        annotations: { title: "List Executor Profiles", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+        inputSchema: {
+          type: "object",
+          properties: { projectPath: { type: "string", description: "Absolute project path." } },
+          required: ["projectPath"]
+        }
       },
       {
         name: "doctor",
         description: "Probe configured agents and list executor profiles.",
-        inputSchema: { type: "object", properties: { projectPath: { type: "string" } }, required: ["projectPath"] }
+        annotations: { title: "Run Executor Diagnostics", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+        inputSchema: {
+          type: "object",
+          properties: { projectPath: { type: "string", description: "Absolute project path." } },
+          required: ["projectPath"]
+        }
       },
       {
         name: "ask_agent",
         description: "Compatibility wrapper around route_task(mode=ask). Prefer route_task.",
+        annotations: { title: "Ask Agent (Compatibility)", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
         inputSchema: {
           type: "object",
           properties: {
-            agent: { type: "string" },
-            role: { type: "string" },
-            prompt: { type: "string" },
-            projectPath: { type: "string" }
+            agent: { type: "string", description: "Target agent/executor name." },
+            role: { type: "string", description: "Optional specialist role hint." },
+            prompt: { type: "string", description: "Task prompt to send to the agent." },
+            projectPath: { type: "string", description: "Absolute project path." }
           },
           required: ["agent", "prompt", "projectPath"]
         }
@@ -81189,12 +81237,13 @@ async function startMcpServer() {
       {
         name: "compare_agents",
         description: "Compatibility wrapper around compare_executors.",
+        annotations: { title: "Compare Agents (Compatibility)", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
         inputSchema: {
           type: "object",
           properties: {
-            agents: { type: "array", items: { type: "string" } },
-            prompt: { type: "string" },
-            projectPath: { type: "string" }
+            agents: { type: "array", items: { type: "string" }, description: "List of agent/executor names to compare." },
+            prompt: { type: "string", description: "Task prompt to send to each agent." },
+            projectPath: { type: "string", description: "Absolute project path." }
           },
           required: ["agents", "prompt", "projectPath"]
         }
@@ -81202,7 +81251,12 @@ async function startMcpServer() {
       {
         name: "get_last_output",
         description: "Compatibility wrapper returning latest run output.",
-        inputSchema: { type: "object", properties: { projectPath: { type: "string" } }, required: ["projectPath"] }
+        annotations: { title: "Get Latest Run Output", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+        inputSchema: {
+          type: "object",
+          properties: { projectPath: { type: "string", description: "Absolute project path." } },
+          required: ["projectPath"]
+        }
       }
     ]
   }));
