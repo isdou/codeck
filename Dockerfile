@@ -1,4 +1,4 @@
-FROM node:20-slim
+FROM node:22-slim
 
 WORKDIR /app
 
@@ -15,4 +15,4 @@ RUN npm run build && npm prune --omit=dev
 
 ENV CODECK_DISABLE_UPDATE_CHECK=1
 
-CMD ["node", "dist/codeck.bundle.js", "mcp", "start"]
+CMD ["node", "--no-warnings=ExperimentalWarning", "dist/codeck.bundle.js", "mcp", "start"]
